@@ -27,6 +27,9 @@ OC.L10N.register(
     "file is read-only, locked by {locked}" : "Datei ist schreibgeschützt, blockiert von {locked}",
     "file is read-only" : "Datei ist schreibgeschützt",
     "Text file" : "Textdatei",
-    "New text file.txt" : "Neue Textdatei file.txt"
+    "New text file.txt" : "Neue Textdatei file.txt",
+    "Cannot read the file. Not enough permissions" : "Die Datei kann nicht gelesen werden – fehlende Berechtigung.",
+    "Access to this resource requires a password. Either no password has been supplied, or a wrong password has been used" : "Für den Zugriff ist ein Passwort nötig. Es wurde keines oder ein falsches eingegeben.",
+    "Close editor" : "Editor schließen"
 },
 "nplurals=2; plural=(n != 1);");

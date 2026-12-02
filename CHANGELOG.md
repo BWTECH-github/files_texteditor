@@ -4,6 +4,12 @@ All notable changes to this app will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
+## [2.7.5] - 2026-12-02
+
+### Fixed
+
+- Deutsche Übersetzungen vollständig: fehlende Texte ergänzt, Deutsch (Schweiz) und Deutsch (Österreich) vollständig.
+
 ## [2.7.4] - 2026-11-17
 
 ### Fixed
