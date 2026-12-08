@@ -310,10 +310,12 @@ var Files_Texteditor = {
 			plugin.init();
 		});
 
+		// Nur beforeunload: Der Hinweis auf ungespeicherte Änderungen kann nur
+		// dort erscheinen. Das zusätzliche unload, das beforeunload noch einmal
+		// auslöste, tat nichts Sichtbares mehr - und owncloud.online verbietet
+		// unload per Permissions-Policy; der Browser meldete deshalb auf jeder
+		// Dateiseite „Permissions policy violation: unload is not allowed“.
 		$(window).bind('beforeunload', this._onWindowClose);
-		$(window).on('unload', function () {
-			$(window).trigger('beforeunload');
-		});
 		// Zurück/Vorwärts schließt einen offenen Editor. window.onpopstate gehört
 		// dem Kern (OC.Util.History) – ersetzt, wechselte die Dateiliste dabei
 		// nicht mehr den Ordner.

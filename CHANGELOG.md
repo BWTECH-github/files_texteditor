@@ -4,6 +4,11 @@ All notable changes to this app will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
+## [3.0.4] - 2026-12-08
+
+### Behoben
+- Keine Meldung „Permissions policy violation: unload is not allowed“ mehr in der Browser-Konsole der Dateiseiten. Der Hinweis auf ungespeicherte Änderungen beim Verlassen der Seite bleibt.
+
 ## [3.0.3] - 2026-11-25
 
 ### Sicherheit
