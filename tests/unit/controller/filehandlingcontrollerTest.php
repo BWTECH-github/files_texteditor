@@ -80,6 +80,8 @@ class FileHandlingControllerTest extends TestCase {
 	/** @var \OCP\IConfig|\PHPUnit\Framework\MockObject\MockObject */
 	private $configMock;
 
+	private string $systemVersion = '11.1.5.0';
+
 	/** Instanzgeheimnis der Tests (config.php „secret“) */
 	private const string INSTANCE_SECRET = 'instanz-geheimnis-der-tests';
 
@@ -121,7 +123,11 @@ class FileHandlingControllerTest extends TestCase {
 			->getMock();
 		$this->configMock = $this->createMock('OCP\IConfig');
 		$this->configMock->method('getSystemValue')->willReturnCallback(
-			static fn ($key, $default = '') => $key === 'secret' ? self::INSTANCE_SECRET : $default
+			fn ($key, $default = '') => match ($key) {
+				'secret' => self::INSTANCE_SECRET,
+				'version' => $this->systemVersion,
+				default => $default,
+			}
 		);
 
 		$this->l10nMock->expects($this->any())->method('t')->willReturnCallback(function ($text, $parameters = []) {
@@ -353,6 +359,43 @@ class FileHandlingControllerTest extends TestCase {
 		} else {
 			$this->assertArrayHasKey('message', $data);
 			$this->assertSame($expectedMessage, $data['message']);
+		}
+	}
+
+	public function dataTestSaveWithLittleSpace() {
+		// Der neue Text hat 10 Bytes, der bisherige 4
+		return [
+			'fits next to the old text' => ['11.1.4.0', 10, true],
+			'would be cut off by older versions' => ['11.1.4.0', 9, false],
+			'fits instead of the old text' => ['11.1.5.0', 6, true],
+			'does not fit' => ['11.1.5.0', 5, false],
+			'nothing free' => ['11.1.5.0', 0, false],
+			'free space not known' => ['11.1.5.0', -2, true],
+			'storage without an answer' => ['11.1.5.0', false, true],
+		];
+	}
+
+	/**
+	 * @dataProvider dataTestSaveWithLittleSpace
+	 */
+	public function testSaveWithLittleSpace(string $version, $free, bool $saved) {
+		$this->systemVersion = $version;
+		$this->fileStorageMock->method('free_space')->with('files/test.txt')->willReturn($free);
+		$this->fileMock->method('getInternalPath')->willReturn('files/test.txt');
+		$this->fileMock->method('getSize')->willReturn(4);
+		$this->fileMock->method('getPermissions')->willReturn(Constants::PERMISSION_ALL);
+		$this->fileMock->method('getStorage')->willReturn($this->fileStorageMock);
+		$this->fileMock->method('getMTime')->willReturn(42);
+		$this->rootMock->method('get')->willReturn($this->fileMock);
+		$this->userMock->method('getUID')->willReturn('admin');
+		$this->userSessionMock->method('getUser')->willReturn($this->userMock);
+		$this->fileMock->expects($saved ? $this->once() : $this->never())->method('putContent');
+
+		$result = $this->controller->save('/test.txt', '0123456789', 42);
+
+		$this->assertSame($saved ? 200 : 400, $result->getStatus());
+		if (!$saved) {
+			$this->assertSame('Cannot save file as there is not enough free space', $result->getData()['message']);
 		}
 	}
 

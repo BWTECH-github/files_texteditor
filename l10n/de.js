@@ -11,6 +11,7 @@ OC.L10N.register(
     "An internal server error occurred." : "Es ist ein interner Fehler aufgetreten.",
     "Cannot save file as it is locked by %s." : "Datei kann nicht gespeichert werden, da sie von %s blockiert ist.",
     "Cannot save file as it has been modified since opening" : "Die Datei konnte nicht gespeichert werden, weil sie seit dem Öffnen verändert worden ist",
+    "Cannot save file as there is not enough free space" : "Die Datei konnte nicht gespeichert werden, weil nicht genug Speicherplatz frei ist",
     "Insufficient permissions" : "Nicht ausreichende Berechtigungen",
     "File path not supplied" : "Dateipfad nicht angegeben",
     "File mtime not supplied" : "Dateiänderungsdatum nicht angegeben",

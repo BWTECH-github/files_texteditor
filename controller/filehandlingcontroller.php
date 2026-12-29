@@ -3,6 +3,7 @@
  * @author Björn Schießle <schiessle@owncloud.com>
  *
  * @copyright Copyright (c) 2018, ownCloud GmbH
+ * Modified by BW-Tech GmbH on 2026-12-29: refuse content that does not fit into the free space.
  * @license AGPL-3.0
  *
  * This code is free software: you can redistribute it and/or modify
@@ -275,6 +276,12 @@ class FileHandlingController extends Controller {
 
 						// Write file
 						$filecontents = \iconv(\mb_detect_encoding($filecontents), "UTF-8", $filecontents);
+						if (!$this->hasSpaceFor($node, \strlen($filecontents))) {
+							return new DataResponse(
+								['message' => $this->l->t('Cannot save file as there is not enough free space')],
+								Http::STATUS_BAD_REQUEST
+							);
+						}
 						try {
 							$node->putContent($filecontents);
 						} catch (LockedException $e) {
@@ -421,6 +428,19 @@ class FileHandlingController extends Controller {
 		$attributes = $storage->getShare()->getAttributes();
 
 		return $attributes === null || $attributes->getAttribute('permissions', 'download') !== false;
+	}
+
+	/**
+	 * Reicht der freie Platz für den neuen Inhalt? Zum Überschreiben leert der Kern die Datei zuerst. Vor 11.1.5
+	 * rechnet er dabei nicht mit dem Platz, den der bisherige Inhalt freigibt, und schneidet den neuen ab.
+	 */
+	private function hasSpaceFor(File $node, int $size): bool {
+		$free = $node->getStorage()->free_space($node->getInternalPath());
+		if (!\is_numeric($free) || $free < 0) {
+			return true;
+		}
+		$keepsTrack = \version_compare($this->config->getSystemValue('version', '0'), '11.1.5', '>=');
+		return $size <= $free + ($keepsTrack ? \max(0, $node->getSize()) : 0);
 	}
 
 	private function getPermissions(File $node): int {

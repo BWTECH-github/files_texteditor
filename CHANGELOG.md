@@ -4,6 +4,11 @@ All notable changes to this app will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
+## [3.0.5] - 2026-12-29
+
+### Behoben
+- Reicht der Speicherplatz für den geänderten Text nicht, sagt der Editor das jetzt. Der Text bleibt im Editor und die Datei, wie sie ist. Mit dem Kern bis 11.1.4 kam in diesem Fall „gespeichert“, obwohl nur der Anfang des Textes in der Datei stand; mit einem neueren Kern hieß es nur „Es ist ein interner Fehler aufgetreten“.
+
 ## [3.0.4] - 2026-12-08
 
 ### Behoben
